@@ -1,0 +1,28 @@
+# Build stage
+FROM node:22.21.1-slim AS builder
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci --ignore-scripts
+
+COPY . .
+RUN npm run build
+
+# Remove dev dependencies after build
+RUN npm prune --omit=dev
+
+# Production stage
+FROM node:22.21.1-slim
+
+WORKDIR /usr/src/app
+
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package*.json ./
+
+EXPOSE 3000
+
+ENV NODE_OPTIONS="--dns-result-order=ipv4first"
+
+CMD ["sh", "-c", "npm run migration:run:prod && ROLE=api node dist/main.js"]

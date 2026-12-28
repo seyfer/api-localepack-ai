@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{title}}</title>
+</head>
+
+<body style="margin:0;font-family:arial">
+    <table style="border:0;width:100%">
+        <tr style="background:#eeeeee">
+            <td style="padding:20px;color:#808080;text-align:center;font-size:40px;font-weight:600">
+                {{app_name}}
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:20px;color:#808080;font-size:16px;font-weight:100">
+                <h2 style="color:#3b82f6;margin-bottom:10px">Your Translation is Waiting!</h2>
+                You started a translation order but didn't complete checkout. Your file and settings are still saved.<br><br>
+                
+                <h3 style="color:#555555;margin-bottom:10px">Your Order</h3>
+                <ul style="color:#666666">
+                    <li><strong>Languages:</strong> {{languageCount}} languages</li>
+                    <li><strong>Total:</strong> ${{totalPrice}} USD</li>
+                </ul>
+            </td>
+        </tr>
+        <tr>
+            <td style="text-align:center;padding:20px">
+                <a href="{{checkoutUrl}}"
+                    style="display:inline-block;padding:15px 30px;background:#3b82f6;text-decoration:none;color:#ffffff;border-radius:5px;font-weight:bold">Complete Your Order</a>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:20px;color:#aaaaaa;font-size:12px;text-align:center;border-top:1px solid #eeeeee">
+                <p>Questions? Just reply to this email.</p>
+                <p>Best regards,<br>The {{app_name}} Team</p>
+            </td>
+        </tr>
+    </table>
+</body>
+
+</html>

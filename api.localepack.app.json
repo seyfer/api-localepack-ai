@@ -1,0 +1,868 @@
+{
+  "info": {
+    "_postman_id": "localepack-api-collection",
+    "name": "LocalePack AI API",
+    "description": "LocalePack AI API - Translation service for Chrome extensions\n\n## Authentication\n- **Order flow**: POST /session with orderUUID to get an order JWT. Use Bearer {{orderToken}} for orders/upload, orders/:uuid, checkout, translations-status, zip-status, download, retry.\n- **Admin**: Set x-admin-api-key header to {{adminApiKey}} for admin-retry and admin-reprocess.\n- **Users/Activity** (when auth enabled): Bearer {{accessToken}} with admin role.\n\n## Base URL\n- Local: http://localhost:3000/api/v1\n- Production: https://api.localepack.app/api/v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "host",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderUUID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminApiKey",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Home",
+      "item": [
+        {
+          "name": "Get Application Info",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/",
+              "host": ["{{host}}"],
+              "path": [""]
+            },
+            "description": "Get basic application information"
+          },
+          "response": []
+        },
+        {
+          "name": "Swagger Documentation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/docs",
+              "host": ["{{host}}"],
+              "path": ["docs"]
+            },
+            "description": "Access Swagger API documentation"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Session",
+      "item": [
+        {
+          "name": "Create Anonymous Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('orderToken', jsonData.token);",
+                  "}",
+                  "if (jsonData.orderUUID) {",
+                  "    pm.collectionVariables.set('orderUUID', jsonData.orderUUID);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"orderUUID\": \"{{orderUUID}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/session",
+              "host": ["{{baseUrl}}"],
+              "path": ["session"]
+            },
+            "description": "Create session for an order. Send an orderUUID (e.g. generate a new UUID for a new order). Response returns token and orderUUID; token is saved to {{orderToken}}."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Upload Messages JSON",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{orderToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "orderUUID",
+                  "value": "{{orderUUID}}",
+                  "type": "text"
+                },
+                {
+                  "key": "extensionName",
+                  "value": "My Chrome Extension",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/upload",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "upload"]
+            },
+            "description": "Upload Chrome extension messages.json. Required: file (binary), orderUUID (text). Optional: extensionName. Use Bearer {{orderToken}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{orderToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderUUID\": \"{{orderUUID}}\",\n  \"email\": \"customer@example.com\",\n  \"targetLanguages\": [\"de\", \"fr\", \"es\"],\n  \"displayPrice\": 29.99,\n  \"hasPriority\": false,\n  \"successUrl\": \"https://localepack.app/order/{{orderUUID}}/success\",\n  \"cancelUrl\": \"https://localepack.app/order/{{orderUUID}}/cancel\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/checkout",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "checkout"]
+            },
+            "description": "Create Stripe checkout session. Required: orderUUID, email, targetLanguages, displayPrice, hasPriority. Optional: successUrl, cancelUrl."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order by UUID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{orderToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderUUID}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderUUID}}"]
+            },
+            "description": "Get order details by UUID"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Translations Status",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{orderToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderUUID}}/translations-status",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderUUID}}", "translations-status"]
+            },
+            "description": "Get per-language translation progress"
+          },
+          "response": []
+        },
+        {
+          "name": "Get ZIP Status",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{orderToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderUUID}}/zip-status",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderUUID}}", "zip-status"]
+            },
+            "description": "Check if ZIP is ready for download"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Download URL",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{orderToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderUUID}}/download",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderUUID}}", "download"]
+            },
+            "description": "Get signed URL to download the translated ZIP"
+          },
+          "response": []
+        },
+        {
+          "name": "Retry Failed Order",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{orderToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderUUID}}/retry",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderUUID}}", "retry"]
+            },
+            "description": "Re-queue a FAILED order. Fails if order already downloaded."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Retry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-admin-api-key",
+                "value": "{{adminApiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderUUID}}/admin-retry",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderUUID}}", "admin-retry"]
+            },
+            "description": "Re-queue a FAILED order (admin). Requires x-admin-api-key. Only FAILED orders."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Reprocess",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-admin-api-key",
+                "value": "{{adminApiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderUUID}}/admin-reprocess",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderUUID}}", "admin-reprocess"]
+            },
+            "description": "Re-queue FAILED or COMPLETED order for full translation and ZIP regeneration (admin). Requires x-admin-api-key."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Stripe",
+      "item": [
+        {
+          "name": "Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "stripe-signature",
+                "value": "whsec_xxx",
+                "type": "text",
+                "description": "Stripe webhook signature"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stripe/webhook",
+              "host": ["{{baseUrl}}"],
+              "path": ["stripe", "webhook"]
+            },
+            "description": "Stripe webhook. Requires stripe-signature header and raw body. Not for manual testing."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users (Admin)",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"newuser@example.com\",\n    \"password\": \"password123\",\n    \"firstName\": \"New\",\n    \"lastName\": \"User\",\n    \"role\": {\n        \"id\": 2\n    },\n    \"status\": {\n        \"id\": 1\n    }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            },
+            "description": "Create a new user (Admin only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Users",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Get paginated list of users (Admin only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Users with Filters",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users?page=1&limit=10&filters={\"email\":\"user@example.com\"}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "filters",
+                  "value": "{\"email\":\"user@example.com\"}"
+                }
+              ]
+            },
+            "description": "Get users filtered by email (Admin only). filters is JSON: { \"email\": \"...\" }."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Users with Sorting",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users?page=1&limit=10&sort=[{\"orderBy\":\"createdAt\",\"order\":\"desc\"}]",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "[{\"orderBy\":\"createdAt\",\"order\":\"desc\"}]"
+                }
+              ]
+            },
+            "description": "Get users sorted by createdAt descending (Admin only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "Get user by ID (Admin only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update User by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"firstName\": \"Updated\",\n    \"lastName\": \"Name\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "Update user by ID (Admin only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update User Role",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"role\": {\n        \"id\": 1\n    }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "Update user role (Admin only). Role ID 1 = Admin, 2 = User"
+          },
+          "response": []
+        },
+        {
+          "name": "Update User Subscription",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"stripeCustomerId\": \"cus_xxx\",\n    \"stripeSubscriptionId\": \"sub_xxx\",\n    \"stripeProductId\": \"prod_xxx\",\n    \"planName\": \"pro\",\n    \"subscriptionStatus\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}/subscription",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}", "subscription"]
+            },
+            "description": "Update user subscription details (Admin only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "Delete user by ID (Admin only)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Activity Log",
+      "item": [
+        {
+          "name": "Get Activity Log",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/activity?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "activity"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Get current user's activity log"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Activity Log by Action",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/activity?page=1&limit=10&action=login",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "activity"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "action",
+                  "value": "ORDER_CREATED"
+                }
+              ]
+            },
+            "description": "Filter by action: ORDER_CREATED, FILE_UPLOADED, PAYMENT_COMPLETED, TRANSLATION_STARTED, TRANSLATION_COMPLETED, ZIP_GENERATED, ZIP_DOWNLOADED, ORDER_RETRIED, ORDER_REPROCESSED, etc."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "i18n",
+      "item": [
+        {
+          "name": "Request with Language Header",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-custom-lang",
+                "value": "es",
+                "description": "Language code (en, es, fr, de, etc.)"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/?x-custom-lang=es",
+              "host": ["{{host}}"],
+              "path": [""],
+              "query": [
+                {
+                  "key": "x-custom-lang",
+                  "value": "es"
+                }
+              ]
+            },
+            "description": "Add header x-custom-lang (e.g. en, es, fr) to any request for i18n response messages."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

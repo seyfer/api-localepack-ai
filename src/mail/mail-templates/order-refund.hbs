@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{title}}</title>
+</head>
+
+<body style="margin:0;font-family:arial">
+    <table style="border:0;width:100%">
+        <tr style="background:#eeeeee">
+            <td style="padding:20px;color:#808080;text-align:center;font-size:40px;font-weight:600">
+                {{app_name}}
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:20px;color:#808080;font-size:16px;font-weight:100">
+                <h2 style="color:#00838f;margin-bottom:10px">Refund Confirmed</h2>
+                Your refund of <strong>${{amount}}</strong> has been processed.<br><br>
+                The amount will be returned to your original payment method within 5–10 business days, depending on your bank.<br><br>
+                <strong>Order ID:</strong> {{orderUUID}}
+            </td>
+        </tr>
+        <tr>
+            <td style="text-align:center;padding:20px">
+                <a href="{{orderStatusUrl}}"
+                    style="display:inline-block;padding:15px 30px;background:#00838f;text-decoration:none;color:#ffffff;border-radius:5px">View Order</a>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:20px;color:#aaaaaa;font-size:12px;text-align:center">
+                If you have any questions about this refund, please reply to this email.
+            </td>
+        </tr>
+    </table>
+</body>
+
+</html>
